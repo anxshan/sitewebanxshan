@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beat Portfolio — PS Vita LiveArea</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --ink: #0e1116;
+      --muted: #5c6573;
+      --border: rgba(14, 17, 22, 0.1);
+      --rainbow: conic-gradient(
+        from 120deg,
+        #ff5f6d,
+        #ffc371,
+        #7ef9a8,
+        #5ce1e6,
+        #7b8cff,
+        #e07cff,
+        #ff5f6d
+      );
+      --cursor-size: 18px;
+      --cursor-hover-size: 68px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    @media (pointer: fine) {
+      body, a, button, input, select, textarea, [data-cursor] { cursor: none; }
+    }
+
+    /* Custom Cursor */
+    .cursor-ring, .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 180ms ease;
+    }
+
+    .cursor-ring {
+      width: var(--cursor-size);
+      height: var(--cursor-size);
+      padding: 2px;
+      background: var(--rainbow);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.78;
+      filter: drop-shadow(0 0 8px rgba(123, 140, 255, 0.35));
+    }
+
+    .cursor-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--ink);
+      opacity: 0.9;
+    }
+
+    body.is-hovering .cursor-ring {
+      width: var(--cursor-hover-size);
+      height: var(--cursor-hover-size);
+      opacity: 1;
+      filter: drop-shadow(0 0 18px rgba(255, 110, 180, 0.45));
+    }
+
+    body.is-hovering .cursor-dot { opacity: 0; }
+
+    @media (pointer: coarse) {
+      .cursor-ring, .cursor-dot { display: none; }
+    }
+
+    /* Screens */
+    .screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px clamp(20px, 5vw, 56px);
+    }
+    .screen.hidden { display: none; }
+
+    .topbar, .vita-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .pill-glow {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px -10px rgba(123, 140, 255, 0.45);
+      color: var(--ink);
+    }
+
+    .hero {
+      margin: auto 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-aura {
+      position: absolute;
+      width: min(540px, 85vw);
+      height: min(260px, 42vw);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--rainbow);
+      filter: blur(78px);
+      opacity: 0.24;
+      pointer-events: none;
+      border-radius: 999px;
+    }
+
+    .artist-name {
+      position: relative;
+      font-size: clamp(3.2rem, 11vw, 8.5rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
+      background: linear-gradient(135deg, #0e1116 35%, #4a5568 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { margin-top: 18px; color: var(--muted); font-size: 15px; }
+
+    .enter-btn, .back-btn, .ghost-btn, .play-btn {
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .enter-btn {
+      margin-top: 36px;
+      padding: 14px 32px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 10px 30px -12px rgba(14, 17, 22, 0.22);
+    }
+
+    .back-btn, .ghost-btn {
+      padding: 9px 16px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* PS Vita LiveArea */
+    .livearea-track {
+      display: flex;
+      gap: 36px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 56px 12vw;
+      margin: auto calc(-1 * clamp(20px, 5vw, 56px));
+      scrollbar-width: none;
+    }
+    .livearea-track::-webkit-scrollbar { display: none; }
+
+    .beat-bubble {
+      flex: 0 0 auto;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 240px;
+    }
+
+    .bubble-art {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 0 0 1px var(--border), 0 18px 40px -18px rgba(14, 17, 22, 0.28);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bubble-art::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: var(--rainbow);
+      filter: blur(18px);
+      opacity: 0.16;
+      z-index: -1;
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+
+    .beat-bubble:hover .bubble-art,
+    .beat-bubble.is-active .bubble-art {
+      transform: scale(1.06);
+    }
+    .beat-bubble:hover .bubble-art::before,
+    .beat-bubble.is-active .bubble-art::before {
+      opacity: 0.6;
+      transform: scale(1.08);
+    }
+
+    .bubble-label { text-align: center; }
+    .bubble-label strong { display: block; font-size: 16px; }
+    .bubble-label span { font-size: 12px; color: var(--muted); }
+
+    /* Dock with scrubber */
+    .vita-dock {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) minmax(180px, 2fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 20px;
+      border-radius: 24px;
+      background: rgba(247, 248, 250, 0.92);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    @media (max-width: 720px) {
+      .vita-dock { grid-template-columns: 1fr; }
+    }
+
+    .now-playing span { display: block; font-size: 12px; color: var(--muted); }
+    .now-playing strong { font-size: 14px; }
+
+    .scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink);
+    }
+
+    .dock-actions { display: flex; gap: 10px; }
+
+    .play-btn {
+      padding: 10px 18px;
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Lease Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 17, 22, 0.34);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal {
+      width: min(460px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(14, 17, 22, 0.22), 0 0 0 1px rgba(255,255,255,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+    .modal input, .modal select, .modal textarea {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+    }
+    .modal-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+    .status-msg { font-size: 13px; color: #059669; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <section class="screen" id="splash">
+    <header class="topbar">
+      <span>Beat Catalogue</span>
+      <span class="pill-glow">Available for Leases</span>
+    </header>
+    <main class="hero">
+      <div class="hero-aura" aria-hidden="true"></div>
+      <h1 class="artist-name" data-cursor="grow">YOUR NAME</h1>
+      <p class="subtitle">Drum &amp; Bass · Ambient Trap · Sound Design</p>
+      <button class="enter-btn" id="enterBtn" data-cursor="grow">Open LiveArea</button>
+    </main>
+    <footer class="topbar">
+      <span>Hover bubbles to scale</span>
+      <span>Wheel or drag horizontally</span>
+    </footer>
+  </section>
+
+  <section class="screen hidden" id="vita">
+    <header class="vita-header">
+      <span>YOUR NAME — LiveArea</span>
+      <button class="back-btn" id="backBtn" data-cursor="grow">Main Screen</button>
+    </header>
+
+    <div class="livearea-track" id="beatTrack" role="list"></div>
+
+    <footer class="vita-dock">
+      <div class="now-playing">
+        <span id="npMeta">Select a beat bubble</span>
+        <strong id="npTitle">Nothing playing</strong>
+      </div>
+
+      <div class="scrubber-wrap">
+        <span id="timeCurrent">0:00</span>
+        <input type="range" id="scrubber" min="0" max="100" value="0" step="0.1" aria-label="Track progress" />
+        <span id="timeTotal">0:00</span>
+      </div>
+
+      <div class="dock-actions">
+        <button class="ghost-btn" id="leaseBtn" data-cursor="grow">Lease / Stems</button>
+        <button class="play-btn" id="togglePlayBtn" data-cursor="grow">Play</button>
+      </div>
+    </footer>
+  </section>
+
+  <div class="modal-backdrop hidden" id="leaseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="leaseForm">
+      <h2 id="modalTitle" style="font-size:18px;">Request Lease or Stems</h2>
+      <label>
+        Beat
+        <input type="text" id="leaseBeatInput" readonly />
+      </label>
+      <label>
+        License Tier
+        <select id="leaseTier">
+          <option value="MP3 Lease ($29)">MP3 Lease ($29)</option>
+          <option value="WAV Trackout ($79)">WAV Trackout ($79)</option>
+          <option value="Stems + Rights ($149)">Stems + Rights ($149)</option>
+          <option value="Exclusive Inquiry">Exclusive Inquiry</option>
+        </select>
+      </label>
+      <label>
+        Your Email or Artist Handle
+        <input type="text" id="leaseContact" required placeholder="@artist or you@studio.com" />
+      </label>
+      <label>
+        Notes (project, deadline, vocalists)
+        <textarea id="leaseNotes" rows="3" placeholder="Hook idea, tempo changes..."></textarea>
+      </label>
+      <p class="status-msg" id="leaseStatus"></p>
+      <div class="modal-row">
+        <button type="button" class="ghost-btn" id="closeModalBtn" data-cursor="grow">Cancel</button>
+        <button type="submit" class="play-btn" data-cursor="grow">Send Request</button>
+      </div>
+    </form>
+  </div>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+
+  <script>
+    // Put real MP3 URLs in `audio` (e.g. "./beats/glass-rain.mp3") once uploaded.
+    const BEATS = [
+      { title: "Glass Rain", bpm: 142, key: "F min", color: "#eef2ff", accent: "#7b8cff", audio: "" },
+      { title: "Chrome Koi", bpm: 168, key: "C# min", color: "#fff1f5", accent: "#ff5f6d", audio: "" },
+      { title: "Prism Static", bpm: 128, key: "A min", color: "#ecfdf5", accent: "#34d399", audio: "" },
+      { title: "Velvet CRT", bpm: 94, key: "G min", color: "#fefce8", accent: "#f59e0b", audio: "" },
+      { title: "Subzero Arc", bpm: 150, key: "D min", color: "#f0f9ff", accent: "#0ea5e9", audio: "" }
+    ];
+
+    const splash = document.getElementById("splash");
+    const vita = document.getElementById("vita");
+    const track = document.getElementById("beatTrack");
+    const audio = document.getElementById("audioPlayer");
+    const scrubber = document.getElementById("scrubber");
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+
+    let currentIndex = -1;
+    let isSynthPlaying = false;
+    let synthTimer = null;
+    let synthElapsed = 0;
+    const SYNTH_DURATION = 30;
+    let audioCtx = null;
+
+    const fmt = (sec) => {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    };
+
+    // Build PS Vita bubbles
+    BEATS.forEach((beat, idx) => {
+      const card = document.createElement("article");
+      card.className = "beat-bubble";
+      card.setAttribute("role", "listitem");
+      card.innerHTML = `
+        <div class="bubble-art" data-cursor="grow" style="background: radial-gradient(circle at 30% 25%, #fff, ${beat.color});">
+          <span style="font-weight:800;font-size:28px;color:${beat.accent};">0${idx + 1}</span>
+        </div>
+        <div class="bubble-label">
+          <strong>${beat.title}</strong>
+          <span>${beat.bpm} BPM · ${beat.key}</span>
+        </div>
+      `;
+      card.addEventListener("click", () => selectBeat(idx, true));
+      track.appendChild(card);
+    });
+
+    // Wheel-to-horizontal scroll on LiveArea
+    track.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        track.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    function stopSynth() {
+      isSynthPlaying = false;
+      clearInterval(synthTimer);
+      synthTimer = null;
+    }
+
+    function playSynthPulse(bpm) {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = 95 + (bpm % 40);
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.26);
+    }
+
+    function startPlayback() {
+      if (currentIndex < 0) return;
+      const beat = BEATS[currentIndex];
+      if (beat.audio) {
+        stopSynth();
+        audio.play().catch(() => {});
+        togglePlayBtn.textContent = "Pause";
+      } else {
+        audio.pause();
+        isSynthPlaying = true;
+        togglePlayBtn.textContent = "Pause";
+        document.getElementById("timeTotal").textContent = fmt(SYNTH_DURATION);
+        clearInterval(synthTimer);
+        playSynthPulse(beat.bpm);
+        synthTimer = setInterval(() => {
+          synthElapsed += 0.25;
+          if (synthElapsed >= SYNTH_DURATION) synthElapsed = 0;
+          scrubber.value = (synthElapsed / SYNTH_DURATION) * 100;
+          document.getElementById("timeCurrent").textContent = fmt(synthElapsed);
+          if (Math.round(synthElapsed * 4) % 4 === 0) playSynthPulse(beat.bpm);
+        }, 250);
+      }
+    }
+
+    function pausePlayback() {
+      audio.pause();
+      stopSynth();
+      togglePlayBtn.textContent = "Play";
+    }
+
+    function selectBeat(idx, autoplay = false) {
+      currentIndex = idx;
+      const beat = BEATS[idx];
+      document.querySelectorAll(".beat-bubble").forEach((el, i) => {
+        el.classList.toggle("is-active", i === idx);
+      });
+      document.getElementById("npTitle").textContent = beat.title;
+      document.getElementById("npMeta").textContent = `${beat.bpm} BPM · ${beat.key}${beat.audio ? "" : " · Synth Preview"}`;
+      synthElapsed = 0;
+      scrubber.value = 0;
+
+      if (beat.audio) {
+        audio.src = beat.audio;
+        audio.load();
+      } else {
+        audio.removeAttribute("src");
+        document.getElementById("timeCurrent").textContent = "0:00";
+        document.getElementById("timeTotal").textContent = fmt(SYNTH_DURATION);
+      }
+      if (autoplay) startPlayback();
+    }
+
+    togglePlayBtn.addEventListener("click", () => {
+      if (currentIndex < 0) selectBeat(0, true);
+      else if (!audio.paused || isSynthPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      document.getElementById("timeTotal").textContent = fmt(audio.duration);
+    });
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      scrubber.value = (audio.currentTime / audio.duration) * 100;
+      document.getElementById("timeCurrent").textContent = fmt(audio.currentTime);
+    });
+    scrubber.addEventListener("input", () => {
+      const pct = Number(scrubber.value) / 100;
+      if (audio.duration) {
+        audio.currentTime = pct * audio.duration;
+      } else {
+        synthElapsed = pct * SYNTH_DURATION;
+        document.getElementById("timeCurrent").textContent = fmt(synthElapsed);
+      }
+    });
+
+    // Screen transitions
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      splash.classList.add("hidden");
+      vita.classList.remove("hidden");
+    });
+    document.getElementById("backBtn").addEventListener("click", () => {
+      pausePlayback();
+      vita.classList.add("hidden");
+      splash.classList.remove("hidden");
+    });
+
+    // Lease / Stems Modal
+    const modal = document.getElementById("leaseModal");
+    const leaseStatus = document.getElementById("leaseStatus");
+    document.getElementById("leaseBtn").addEventListener("click", () => {
+      const activeBeat = currentIndex >= 0 ? BEATS[currentIndex].title : BEATS[0].title;
+      document.getElementById("leaseBeatInput").value = activeBeat;
+      leaseStatus.textContent = "";
+      modal.classList.remove("hidden");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    document.getElementById("leaseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const beat = document.getElementById("leaseBeatInput").value;
+      const tier = document.getElementById("leaseTier").value;
+      leaseStatus.textContent = `Request logged for "${beat}" (${tier}). Wire Formspree/EmailJS to receive it.`;
+    });
+
+    // Custom cursor
+    const ring = document.querySelector(".cursor-ring");
+    const dot = document.querySelector(".cursor-dot");
+    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    let ringX = mouseX, ringY = mouseY;
+
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      dot.style.left = `${mouseX}px`; dot.style.top = `${mouseY}px`;
+      document.body.classList.toggle("is-hovering", Boolean(e.target.closest('[data-cursor="grow"]')));
+    });
+
+    (function animateCursor() {
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      ring.style.left = `${ringX}px`; ring.style.top = `${ringY}px`;
+      requestAnimationFrame(animateCursor);
+    })();
+  </script>
+</body>
+</html>
