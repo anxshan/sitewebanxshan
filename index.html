@@ -1,45 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Beat Portfolio — Vita Bubble Grid</title>
+  <title>Beat Portfolio — PS Vita LiveArea</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f6f7fb;
-      --ink: #0f131a;
-      --muted: #5a6475;
-      --border: rgba(15, 19, 26, 0.12);
-      --rainbow: conic-gradient(
-        from 110deg,
-        #ff5f6d,
-        #ffc371,
-        #7ef9a8,
-        #5ce1e6,
-        #7b8cff,
-        #e07cff,
-        #ff5f6d
-      );
-      --cursor-size: 28px;
-      --cursor-hover-size: 94px;
+      --bg: #dce7f7;
+      --vita-blue-top: #1d4ed8;
+      --vita-blue-mid: #3b82f6;
+      --vita-blue-bot: #93c5fd;
+      --ink: #0f172a;
+      --muted: #475569;
+      --bar-bg: rgba(10, 12, 16, 0.92);
+      --xp-blue-1: #0a246a;
+      --xp-blue-2: #245edb;
+      --xp-blue-3: #3a77e8;
+      --xp-gray: #ece9d8;
+      --xp-border-dark: #404040;
+      --xp-border-light: #ffffff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       min-height: 100%;
       background: var(--bg);
       color: var(--ink);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      cursor: default;
     }
 
-    @media (pointer: fine) {
-      body, a, button, input, select, textarea, [data-cursor] { cursor: none; }
+    a, button, select, input[type="range"], .bubble-item, .bubble-orb, .mini-dot, .xp-btn, .xp-win-btn {
+      cursor: pointer;
     }
 
-    /* White Light Theme + Rainbow Glowy Vita Waves */
+    input[type="text"], input[type="email"], textarea {
+      cursor: text;
+    }
+
+    /* Sfondo PS Vita + Onde Arcobaleno Pastello */
     .vita-bg {
       position: fixed;
       inset: 0;
@@ -47,96 +53,59 @@
       z-index: 0;
       overflow: hidden;
       background:
-        radial-gradient(circle at 16% 18%, rgba(123, 140, 255, 0.18), transparent 42%),
-        radial-gradient(circle at 84% 24%, rgba(255, 95, 109, 0.15), transparent 44%),
-        radial-gradient(circle at 50% 82%, rgba(92, 225, 230, 0.2), transparent 52%),
-        linear-gradient(180deg, #ffffff 0%, #f7f9ff 58%, #ffffff 100%);
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.45), transparent 45%),
+        linear-gradient(180deg, #1b439e 0%, #3a72c9 48%, #a7c7ee 82%, #dbeafe 100%);
     }
 
-    .vita-ribbon {
+    .vita-waves {
       position: absolute;
-      left: -18%;
-      right: -18%;
-      top: 56%;
-      height: 170px;
-      border-radius: 50%;
-      background: linear-gradient(
-        90deg,
-        rgba(255, 95, 109, 0.22),
-        rgba(255, 195, 113, 0.22),
-        rgba(126, 249, 168, 0.22),
-        rgba(92, 225, 230, 0.26),
-        rgba(123, 140, 255, 0.26),
-        rgba(224, 124, 255, 0.22)
-      );
-      filter: blur(26px);
-      transform: rotate(-5deg);
-      animation: ribbonDrift 8s ease-in-out infinite alternate;
+      inset: -12% -10%;
+      width: 120%;
+      height: 124%;
+      opacity: 0.72;
+      filter: blur(18px);
     }
 
-    @keyframes ribbonDrift {
-      from { transform: translateY(12px) rotate(-6deg) scaleX(1); }
-      to { transform: translateY(-16px) rotate(-3deg) scaleX(1.04); }
+    .wave-band--1 {
+      transform-origin: center;
+      animation: waveFloatA 12s ease-in-out infinite alternate;
+    }
+    .wave-band--2 {
+      transform-origin: center;
+      animation: waveFloatB 15s ease-in-out infinite alternate;
+    }
+    .wave-band--3 {
+      transform-origin: center;
+      animation: waveFloatC 18s ease-in-out infinite alternate;
     }
 
-    /* Cursor (Desktop + Mobile Virtual Cursor) */
-    .cursor-ring, .cursor-dot {
+    @keyframes waveFloatA {
+      from { transform: translateY(14px) skewY(-2deg); }
+      to { transform: translateY(-18px) skewY(2deg); }
+    }
+    @keyframes waveFloatB {
+      from { transform: translateY(-12px) scaleX(1); }
+      to { transform: translateY(18px) scaleX(1.04); }
+    }
+    @keyframes waveFloatC {
+      from { transform: translateY(10px) rotate(-1deg); }
+      to { transform: translateY(-14px) rotate(1.5deg); }
+    }
+
+    .ps-watermark {
       position: fixed;
-      top: 0; left: 0;
+      right: 24px;
+      bottom: 126px;
+      z-index: 0;
       pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      border-radius: 999px;
-      transition: width 210ms cubic-bezier(0.22, 1, 0.36, 1),
-                  height 210ms cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 180ms ease;
-    }
-
-    .cursor-ring {
-      width: var(--cursor-size);
-      height: var(--cursor-size);
-      padding: 3px;
-      background: var(--rainbow);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      filter: drop-shadow(0 0 12px rgba(123, 140, 255, 0.55));
-    }
-
-    .cursor-dot {
-      width: 6px;
-      height: 6px;
-      background: var(--ink);
-    }
-
-    body.is-hovering .cursor-ring {
-      width: var(--cursor-hover-size);
-      height: var(--cursor-hover-size);
-      filter: drop-shadow(0 0 24px rgba(224, 124, 255, 0.65));
-    }
-    body.is-hovering .cursor-dot { opacity: 0; }
-
-    /* Draggable Mobile Cursor Puck */
-    .mobile-puck {
-      display: none;
-      position: fixed;
-      right: 16px;
-      bottom: 132px;
-      z-index: 9998;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 10px 26px rgba(123, 140, 255, 0.38), inset 0 1px 0 #fff;
-      font-size: 12px;
+      font-size: 15px;
+      letter-spacing: 0.35em;
+      color: rgba(255, 255, 255, 0.24);
       font-weight: 700;
-      touch-action: none;
-    }
-    @media (pointer: coarse) {
-      .mobile-puck { display: inline-flex; align-items: center; gap: 6px; }
+      user-select: none;
     }
 
-    /* Screens & Name Fade */
+    /* Schermate & Transizione */
     .screen {
       position: relative;
       z-index: 1;
@@ -144,113 +113,213 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
-      padding: 18px clamp(14px, 4vw, 44px);
+      gap: 14px;
+      padding: 48px clamp(14px, 4vw, 40px) 18px;
       opacity: 1;
       transform: scale(1);
-      transition: opacity 750ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      filter: blur(0);
+      transition:
+        opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 760ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .screen.fade-out { opacity: 0; transform: scale(1.05); pointer-events: none; }
-    .screen.hidden { display: none; }
 
-    .hero { margin: auto 0; text-align: center; position: relative; }
+    .screen.fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    /* Splash Hero */
+    .hero {
+      margin: auto 0;
+      text-align: center;
+      position: relative;
+      padding: 24px 12px;
+    }
+
     .hero-aura {
       position: absolute;
-      width: min(580px, 90vw);
-      height: min(280px, 44vw);
-      left: 50%; top: 50%;
+      width: min(620px, 92vw);
+      height: min(290px, 46vw);
+      left: 50%;
+      top: 50%;
       transform: translate(-50%, -50%);
-      background: var(--rainbow);
-      filter: blur(84px);
-      opacity: 0.34;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 138, 155, 0.32),
+        rgba(255, 214, 138, 0.32),
+        rgba(138, 240, 198, 0.32),
+        rgba(138, 206, 255, 0.36),
+        rgba(205, 158, 255, 0.34)
+      );
+      filter: blur(70px);
       border-radius: 999px;
       pointer-events: none;
+      transition: transform 800ms ease, opacity 800ms ease;
+    }
+
+    .screen.fade-out .hero-aura {
+      transform: translate(-50%, -50%) scale(1.35);
+      opacity: 0;
     }
 
     .artist-name {
       position: relative;
-      font-size: clamp(3.1rem, 11vw, 8.2rem);
+      font-size: clamp(3rem, 10.5vw, 7.8rem);
       font-weight: 850;
-      letter-spacing: -0.045em;
+      letter-spacing: -0.04em;
       line-height: 0.96;
-      background: linear-gradient(135deg, #0f131a 35%, #4b5563 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: nameFadeIn 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      color: #ffffff;
+      text-shadow: 0 10px 34px rgba(15, 23, 42, 0.28);
+      animation: nameFadeIn 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     @keyframes nameFadeIn {
-      from { opacity: 0; filter: blur(16px); transform: translateY(18px) scale(0.95); }
+      from { opacity: 0; filter: blur(14px); transform: translateY(16px) scale(0.96); }
       to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
     }
 
-    .subtitle { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .subtitle {
+      position: relative;
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
 
-    .btn, .play-btn {
+    .enter-btn {
+      position: relative;
+      margin-top: 24px;
+      padding: 11px 26px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(10, 12, 16, 0.72);
+      color: #ffffff;
+      font-size: 13px;
       font-weight: 700;
-      padding: 9px 15px;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
-      box-shadow: 0 8px 20px -10px rgba(123, 140, 255, 0.45);
+      backdrop-filter: blur(8px);
+      transition: transform 180ms ease, background 180ms ease;
     }
-    .enter-btn { margin-top: 26px; padding: 13px 28px; font-size: 14px; }
-    .play-btn { background: var(--ink); color: #fff; border-color: var(--ink); padding: 10px 18px; }
 
-    /* Vita Top Bar (mini-bubble tray + page bubble like reference) */
-    .vita-top {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
+    .enter-btn:hover {
+      background: rgba(10, 12, 16, 0.9);
+      transform: translateY(-1px);
     }
-    .vita-top-left { display: flex; align-items: center; gap: 8px; }
+
+    /* Barra Nera Superiore stile PS Vita */
+    .vita-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 40px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      background: var(--bar-bg);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .vita-top-left, .vita-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .signal-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+    }
+
+    .bar-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .bar-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
     .mini-tray {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border);
-      box-shadow: 0 0 22px rgba(123, 140, 255, 0.25);
-    }
-    .mini-dot {
-      width: 20px; height: 20px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.9);
-      box-shadow: 0 3px 8px rgba(15,19,26,0.16);
-    }
-    .vita-top-right { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-    .page-bubble {
-      width: 44px; height: 44px; border-radius: 50%;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 15px; color: var(--ink);
-      background: radial-gradient(circle at 30% 25%, #ffffff, #e8efff 70%, #d8e4ff);
-      border: 2px solid rgba(255,255,255,0.95);
-      box-shadow: 0 0 24px rgba(123, 140, 255, 0.45), inset 0 5px 10px rgba(255,255,255,0.9);
+      background: rgba(255, 255, 255, 0.07);
     }
 
-    /* Inspector Strip (BPM / Mood / Genre) */
+    .mini-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      opacity: 0.85;
+      transition: transform 160ms ease, opacity 160ms ease;
+    }
+
+    .mini-dot:hover {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
     .inspector {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      min-height: 30px;
-    }
-    .chip {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      box-shadow: 0 6px 18px -8px rgba(224, 124, 255, 0.45);
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #e2e8f0;
     }
 
-    /* Staggered 3-Row Vita Constellation (3 / 4 / 3) */
+    .chip {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .ps-glyphs {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.65);
+      user-select: none;
+    }
+
+    .page-bubble {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #ffffff;
+      background: radial-gradient(circle at 30% 25%, #60a5fa, #1d4ed8 78%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    /* Griglia Bolle 3 / 4 / 3 con scorrimento fluido */
     .vita-stage {
       margin: auto 0;
       display: flex;
@@ -258,32 +327,41 @@
       align-items: center;
       gap: 18px;
       overflow-x: auto;
-      padding: 16px 12px 24px;
+      overflow-y: visible;
+      padding: 18px 14px 24px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .vita-stage::-webkit-scrollbar { display: none; }
+
+    .vita-stage::-webkit-scrollbar {
+      display: none;
+    }
 
     .vita-row {
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      gap: clamp(18px, 3.6vw, 46px);
+      gap: clamp(18px, 3.6vw, 44px);
       flex-shrink: 0;
     }
 
     .bubble-item {
-      width: clamp(104px, 13.5vw, 156px);
+      width: clamp(102px, 13vw, 152px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      animation: bob 4.5s ease-in-out infinite;
+      gap: 7px;
+      opacity: 0;
+      transform: translateY(20px) scale(0.92);
+      transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .bubble-item:nth-child(even) { animation-delay: -1.7s; }
 
-    @keyframes bob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+    .screen:not(.hidden):not(.fade-out) .bubble-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     .bubble-orb {
@@ -293,138 +371,288 @@
       position: relative;
       display: grid;
       place-items: center;
-      border: 2px solid rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
       box-shadow:
-        inset 0 14px 22px rgba(255, 255, 255, 0.9),
-        inset 0 -14px 20px rgba(15, 19, 26, 0.12),
-        0 14px 30px -12px rgba(15, 19, 26, 0.25);
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        inset 0 0 18px rgba(255, 255, 255, 0.28),
+        0 10px 24px -10px rgba(15, 23, 42, 0.36);
+      filter: blur(0.45px) contrast(0.92) saturate(0.76);
+      transition: transform 220ms ease, filter 220ms ease, box-shadow 220ms ease;
     }
 
-    /* Rainbow glow halo behind each bubble */
-    .bubble-orb::before {
-      content: "";
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
-      background: var(--rainbow);
-      filter: blur(16px);
-      opacity: 0.22;
-      z-index: -1;
-      transition: opacity 240ms ease, transform 240ms ease;
-    }
-
-    /* Vita glossy dome reflection */
+    /* Texture low-res / scanline opaca */
     .bubble-orb::after {
       content: "";
       position: absolute;
-      top: 9%; left: 17%;
-      width: 52%; height: 26%;
-      border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0));
-      transform: rotate(-18deg);
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 1px,
+        rgba(15, 23, 42, 0.08) 2px,
+        rgba(15, 23, 42, 0.08) 3px
+      );
+      mix-blend-mode: soft-light;
       pointer-events: none;
     }
 
-    .bubble-item.is-hovered .bubble-orb,
+    .bubble-item:hover .bubble-orb,
     .bubble-item.is-active .bubble-orb {
-      transform: scale(1.13);
+      transform: scale(1.07);
+      filter: blur(0.1px) contrast(0.98) saturate(0.9);
+      box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.45),
+        0 14px 28px -10px rgba(15, 23, 42, 0.45);
     }
-    .bubble-item.is-hovered .bubble-orb::before,
-    .bubble-item.is-active .bubble-orb::before {
-      opacity: 0.78;
-      transform: scale(1.14);
+
+    .bubble-bpm {
+      position: relative;
+      z-index: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: clamp(15px, 1.9vw, 22px);
+      letter-spacing: -0.03em;
     }
 
     .bubble-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      color: #0f172a;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
       text-align: center;
       line-height: 1.2;
     }
+
     .bubble-sub {
       font-size: 11px;
-      color: var(--muted);
+      color: rgba(15, 23, 42, 0.72);
       text-align: center;
     }
 
-    /* Bottom Dock */
-    .vita-dock {
-      display: grid;
-      grid-template-columns: minmax(170px, 1.2fr) minmax(150px, 1.6fr) auto;
+    /* Media Player stile Windows XP Luna Classic */
+    .xp-player {
+      background: var(--xp-gray);
+      border: 2px solid var(--xp-blue-2);
+      border-radius: 6px 6px 2px 2px;
+      box-shadow:
+        inset 1px 1px 0 var(--xp-border-light),
+        0 10px 24px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+
+    .xp-titlebar {
+      display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px 18px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px -16px rgba(123, 140, 255, 0.45);
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: linear-gradient(180deg, #3b77e8 0%, #1d4ed8 55%, #16399e 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
     }
-    @media (max-width: 760px) { .vita-dock { grid-template-columns: 1fr; } }
 
-    .now-playing span { display: block; font-size: 11px; color: var(--muted); }
-    .now-playing strong { font-size: 14px; }
-    .scrubber-wrap { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; accent-color: var(--ink); }
-    .dock-actions { display: flex; gap: 8px; }
+    .xp-win-btns {
+      display: flex;
+      gap: 3px;
+    }
 
-    /* Modal */
+    .xp-win-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      border: 1px solid #ffffff;
+      background: var(--xp-gray);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .xp-body {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.2fr) minmax(170px, 1.6fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 780px) {
+      .xp-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .xp-lcd {
+      background: #0d1b12;
+      color: #4ade80;
+      border: 2px inset #7f9db9;
+      padding: 6px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .xp-lcd span {
+      display: block;
+      font-size: 10px;
+      color: #86efac;
+      opacity: 0.85;
+    }
+
+    .xp-lcd strong {
+      font-size: 13px;
+    }
+
+    .xp-scrubber {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #0f172a;
+    }
+
+    .xp-scrubber input[type="range"] {
+      width: 100%;
+      accent-color: #245edb;
+    }
+
+    .xp-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .xp-btn {
+      padding: 6px 12px;
+      border-radius: 2px;
+      background: var(--xp-gray);
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      border-top: 2px solid var(--xp-border-light);
+      border-left: 2px solid var(--xp-border-light);
+      border-right: 2px solid var(--xp-border-dark);
+      border-bottom: 2px solid var(--xp-border-dark);
+    }
+
+    .xp-btn:active {
+      border-top: 2px solid var(--xp-border-dark);
+      border-left: 2px solid var(--xp-border-dark);
+      border-right: 2px solid var(--xp-border-light);
+      border-bottom: 2px solid var(--xp-border-light);
+    }
+
+    /* Modal Lease XP */
     .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(15, 19, 26, 0.32);
-      backdrop-filter: blur(8px);
-      display: grid; place-items: center; padding: 18px; z-index: 10000;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      z-index: 1000;
     }
-    .modal-backdrop.hidden { display: none; }
-    .modal {
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal.xp-player {
       width: min(440px, 100%);
-      background: #fff; border: 1px solid var(--border);
-      border-radius: 24px; padding: 22px;
-      display: flex; flex-direction: column; gap: 12px;
     }
-    .modal label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+
+    .modal-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
     .modal input, .modal select, .modal textarea {
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--ink); font: inherit;
+      padding: 7px 9px;
+      border: 2px inset #7f9db9;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
     }
-    .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
-    .status-msg { font-size: 12px; color: #059669; min-height: 16px; }
+
+    .modal-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: #15803d;
+      min-height: 16px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="vita-bg" aria-hidden="true"><div class="vita-ribbon"></div></div>
-  <div class="cursor-ring" aria-hidden="true"></div>
-  <div class="cursor-dot" aria-hidden="true"></div>
-  <div class="mobile-puck" id="mobilePuck">✦ Drag Cursor</div>
+  <div class="vita-bg" aria-hidden="true">
+    <svg class="vita-waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rb1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff9aa2" stop-opacity="0.45" />
+          <stop offset="25%" stop-color="#ffd3b6" stop-opacity="0.42" />
+          <stop offset="50%" stop-color="#dcedc1" stop-opacity="0.42" />
+          <stop offset="75%" stop-color="#a8e6cf" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#b5b9ff" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="rb2" x1="100%" y1="0%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#c3aed6" stop-opacity="0.38" />
+          <stop offset="35%" stop-color="#90caf9" stop-opacity="0.45" />
+          <stop offset="70%" stop-color="#80deea" stop-opacity="0.4" />
+          <stop offset="100%" stop-color="#f8bbd0" stop-opacity="0.38" />
+        </linearGradient>
+      </defs>
+      <path class="wave-band--1" fill="url(#rb1)" d="M-80,560 C220,440 480,690 820,575 C1120,475 1300,620 1540,520 L1540,720 L-80,720 Z" />
+      <path class="wave-band--2" fill="url(#rb2)" d="M-80,635 C280,540 560,760 920,640 C1200,545 1360,670 1540,610 L1540,860 L-80,860 Z" />
+      <path class="wave-band--3" fill="rgba(255,255,255,0.22)" d="M-80,710 C340,650 690,820 1060,710 C1280,645 1420,730 1540,695 L1540,920 L-80,920 Z" />
+    </svg>
+  </div>
+  <div class="ps-watermark" aria-hidden="true">△ ○ × □</div>
 
-  <!-- Splash / Fade Into Vita -->
+  <!-- Schermata 1: Nome Artista -->
   <section class="screen" id="splash">
     <div></div>
     <main class="hero">
       <div class="hero-aura" aria-hidden="true"></div>
-      <h1 class="artist-name" data-cursor="grow">YOUR NAME</h1>
+      <h1 class="artist-name">YOUR NAME</h1>
       <p class="subtitle">Fading into LiveArea...</p>
-      <button class="btn enter-btn" id="enterBtn" data-cursor="grow">Enter LiveArea</button>
+      <button class="enter-btn" id="enterBtn">Enter LiveArea</button>
     </main>
     <div></div>
   </section>
 
-  <!-- Staggered Vita Bubble Grid -->
+  <!-- Schermata 2: PS Vita Home Screen -->
   <section class="screen hidden" id="vita">
     <header class="vita-top">
       <div class="vita-top-left">
-        <button class="btn" id="replayBtn" data-cursor="grow">Replay Fade</button>
+        <span class="signal-pill">WI-FI</span>
+        <button class="bar-btn" id="replayBtn">Replay Fade</button>
+        <div class="mini-tray" id="miniTray" aria-hidden="true"></div>
       </div>
-      <div class="mini-tray" id="miniTray" aria-hidden="true"></div>
+
+      <div class="inspector" id="inspector">
+        <span class="chip">Passa su una bolla per BPM, mood e genere</span>
+      </div>
+
       <div class="vita-top-right">
+        <span class="ps-glyphs" aria-hidden="true">△ ○ × □</span>
         <div class="page-bubble" id="pageCount">10</div>
       </div>
     </header>
-
-    <div class="inspector" id="inspector">
-      <span class="chip">Hover or drag cursor over a bubble for BPM, mood &amp; genre</span>
-    </div>
 
     <main class="vita-stage" id="vitaStage">
       <div class="vita-row" id="rowTop"></div>
@@ -432,43 +660,59 @@
       <div class="vita-row" id="rowBot"></div>
     </main>
 
-    <footer class="vita-dock">
-      <div class="now-playing">
-        <span id="npMeta">Click a bubble to preview</span>
-        <strong id="npTitle">Nothing playing</strong>
+    <footer class="xp-player">
+      <div class="xp-titlebar">
+        <span>Windows Media Player — Beat Preview</span>
+        <div class="xp-win-btns" aria-hidden="true">
+          <button type="button" class="xp-win-btn">_</button>
+          <button type="button" class="xp-win-btn">×</button>
+        </div>
       </div>
-      <div class="scrubber-wrap">
-        <span id="timeCurrent">0:00</span>
-        <input type="range" id="scrubber" min="0" max="100" value="0" step="0.1" aria-label="Track progress" />
-        <span id="timeTotal">0:00</span>
-      </div>
-      <div class="dock-actions">
-        <button class="btn" id="leaseBtn" data-cursor="grow">Lease / Stems</button>
-        <button class="play-btn" id="togglePlayBtn" data-cursor="grow">Play</button>
+      <div class="xp-body">
+        <div class="xp-lcd">
+          <span id="npMeta">Clicca una bolla per l'anteprima</span>
+          <strong id="npTitle">Nessun beat in riproduzione</strong>
+        </div>
+        <div class="xp-scrubber">
+          <span id="timeCurrent">0:00</span>
+          <input type="range" id="scrubber" min="0" max="100" value="0" step="0.1" aria-label="Avanzamento traccia" />
+          <span id="timeTotal">0:00</span>
+        </div>
+        <div class="xp-actions">
+          <button type="button" class="xp-btn" id="leaseBtn">Lease / Stems</button>
+          <button type="button" class="xp-btn" id="togglePlayBtn">Play</button>
+        </div>
       </div>
     </footer>
   </section>
 
-  <!-- Lease Modal -->
+  <!-- Modal Lease XP -->
   <div class="modal-backdrop hidden" id="leaseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <form class="modal" id="leaseForm">
-      <h2 id="modalTitle" style="font-size:17px;">Request Lease or Stems</h2>
-      <label>Beat <input type="text" id="leaseBeatInput" readonly /></label>
-      <label>
-        License Tier
-        <select id="leaseTier">
-          <option value="MP3 Lease ($29)">MP3 Lease ($29)</option>
-          <option value="WAV Trackout ($79)">WAV Trackout ($79)</option>
-          <option value="Stems + Rights ($149)">Stems + Rights ($149)</option>
-          <option value="Exclusive Inquiry">Exclusive Inquiry</option>
-        </select>
-      </label>
-      <label>Your Email or Handle <input type="text" id="leaseContact" required placeholder="@artist or you@studio.com" /></label>
-      <label>Notes <textarea id="leaseNotes" rows="2" placeholder="Hook idea, tempo changes..."></textarea></label>
-      <p class="status-msg" id="leaseStatus"></p>
-      <div class="modal-row">
-        <button type="button" class="btn" id="closeModalBtn" data-cursor="grow">Cancel</button>
-        <button type="submit" class="play-btn" data-cursor="grow">Send Request</button>
+    <form class="modal xp-player" id="leaseForm">
+      <div class="xp-titlebar">
+        <span id="modalTitle">Richiesta Lease o Stems</span>
+        <div class="xp-win-btns">
+          <button type="button" class="xp-win-btn" id="closeModalX">×</button>
+        </div>
+      </div>
+      <div class="modal-content">
+        <label>Beat <input type="text" id="leaseBeatInput" readonly /></label>
+        <label>
+          Licenza
+          <select id="leaseTier">
+            <option value="MP3 Lease ($29)">MP3 Lease ($29)</option>
+            <option value="WAV Trackout ($79)">WAV Trackout ($79)</option>
+            <option value="Stems + Rights ($149)">Stems + Rights ($149)</option>
+            <option value="Exclusive Inquiry">Exclusive Inquiry</option>
+          </select>
+        </label>
+        <label>Email o Handle <input type="text" id="leaseContact" required placeholder="@artista o tu@studio.com" /></label>
+        <label>Note <textarea id="leaseNotes" rows="2" placeholder="Idea hook, cambi tempo..."></textarea></label>
+        <p class="status-msg" id="leaseStatus"></p>
+        <div class="modal-row">
+          <button type="button" class="xp-btn" id="closeModalBtn">Annulla</button>
+          <button type="submit" class="xp-btn">Invia Richiesta</button>
+        </div>
       </div>
     </form>
   </div>
@@ -476,20 +720,19 @@
   <audio id="audioPlayer" preload="metadata"></audio>
 
   <script>
-    // 10 beats arranged 3 / 4 / 3 like the reference screenshot
     const BEATS = [
-      { title: "Park 123", bpm: 142, key: "F min", mood: "Playful / Glossy", genre: "Liquid DnB · Bell Arp", bg: "#ffbe3b", fg: "#18181b", audio: "" },
-      { title: "Party Line", bpm: 128, key: "A min", mood: "Social / Bright", genre: "UK Garage · Vocal Chop", bg: "#ff5f6d", fg: "#ffffff", audio: "" },
-      { title: "Storefront", bpm: 156, key: "C min", mood: "Crisp / Arcade", genre: "Hyper-Trap · Synth Brass", bg: "#4f8cff", fg: "#ffffff", audio: "" },
+      { title: "Park 123", bpm: 142, key: "F min", mood: "Soft / Liquid", genre: "DnB · Bell Arp", bg: "#9ab6dc", fg: "#0f172a", audio: "" },
+      { title: "Party Line", bpm: 128, key: "A min", mood: "Hazy / Bright", genre: "UK Garage · Chop", bg: "#c5a3b8", fg: "#0f172a", audio: "" },
+      { title: "Storefront", bpm: 156, key: "C min", mood: "Muted / Arcade", genre: "Hyper-Trap · Brass", bg: "#7998c7", fg: "#f8fafc", audio: "" },
 
-      { title: "DM Signal", bpm: 96, key: "G min", mood: "Late-Night / Soft", genre: "Ambient Trap · Sub Glide", bg: "#2b2fb8", fg: "#ffffff", audio: "" },
-      { title: "Shutter", bpm: 118, key: "D min", mood: "Clean / Nostalgic", genre: "Lo-Fi House · Rhodes", bg: "#1f242d", fg: "#ffffff", audio: "" },
-      { title: "Near Radar", bpm: 135, key: "E min", mood: "Hypnotic / Wide", genre: "IDM · Granular Pads", bg: "#f6df7e", fg: "#18181b", audio: "" },
-      { title: "Gold Cup", bpm: 164, key: "F# min", mood: "Triumphant / Punchy", genre: "Jersey Club · 808 Bounce", bg: "#16181d", fg: "#ffd43b", audio: "" },
+      { title: "DM Signal", bpm: 96, key: "G min", mood: "Night / Soft", genre: "Ambient Trap · Sub", bg: "#5b6da6", fg: "#f8fafc", audio: "" },
+      { title: "Shutter", bpm: 118, key: "D min", mood: "Dusty / Nostalgic", genre: "Lo-Fi House · Rhodes", bg: "#4e5d78", fg: "#f8fafc", audio: "" },
+      { title: "Near Radar", bpm: 135, key: "E min", mood: "Wide / Foggy", genre: "IDM · Granular", bg: "#c9c59e", fg: "#0f172a", audio: "" },
+      { title: "Gold Cup", bpm: 164, key: "F# min", mood: "Dull / Punchy", genre: "Jersey Club · 808", bg: "#3b4459", fg: "#f1e4b3", audio: "" },
 
-      { title: "Disc 08", bpm: 110, key: "B min", mood: "Velvet / Dreamy", genre: "Synthwave · Chorus Keys", bg: "#7b4dff", fg: "#ffffff", audio: "" },
-      { title: "Friends", bpm: 146, key: "C# min", mood: "Warm / Energetic", genre: "Pluggnb · Pluck Lead", bg: "#e8eefc", fg: "#2563eb", audio: "" },
-      { title: "Web Globe", bpm: 124, key: "A# min", mood: "Futuristic / Airy", genre: "Breakbeat · Glass Percs", bg: "#3b6ea5", fg: "#ffffff", audio: "" }
+      { title: "Disc 08", bpm: 110, key: "B min", mood: "Velvet / Dreamy", genre: "Synthwave · Keys", bg: "#8479b5", fg: "#f8fafc", audio: "" },
+      { title: "Friends", bpm: 146, key: "C# min", mood: "Warm / Faded", genre: "Pluggnb · Pluck", bg: "#b6c6de", fg: "#1e3a8a", audio: "" },
+      { title: "Web Globe", bpm: 124, key: "A# min", mood: "Airy / Retro", genre: "Breakbeat · Percs", bg: "#6c8db5", fg: "#f8fafc", audio: "" }
     ];
 
     const splash = document.getElementById("splash");
@@ -513,15 +756,21 @@
       inspector.innerHTML = `
         <span class="chip">${beat.title}</span>
         <span class="chip">${beat.bpm} BPM · ${beat.key}</span>
-        <span class="chip">Mood: ${beat.mood}</span>
-        <span class="chip">Genre: ${beat.genre}</span>
+        <span class="chip">${beat.mood}</span>
+        <span class="chip">${beat.genre}</span>
       `;
     }
 
-    BEATS.forEach((beat) => {
-      const dot = document.createElement("span");
+    BEATS.forEach((beat, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
       dot.className = "mini-dot";
-      dot.style.background = `radial-gradient(circle at 30% 25%, #fff, ${beat.bg})`;
+      dot.title = beat.title;
+      dot.style.background = beat.bg;
+      dot.addEventListener("click", () => {
+        showSpecs(beat);
+        selectBeat(idx, true);
+      });
       miniTray.appendChild(dot);
     });
 
@@ -530,21 +779,25 @@
         const idx = offset + i;
         const card = document.createElement("article");
         card.className = "bubble-item";
+        card.style.transitionDelay = `${idx * 45}ms`;
         card.innerHTML = `
-          <div class="bubble-orb" data-cursor="grow" style="background: radial-gradient(circle at 32% 24%, rgba(255,255,255,0.72), ${beat.bg} 62%);">
-            <span style="font-weight:850;font-size:clamp(16px,2vw,24px);color:${beat.fg};">${beat.bpm}</span>
+          <div class="bubble-orb" style="background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.45), ${beat.bg} 72%);">
+            <span class="bubble-bpm" style="color:${beat.fg};">${beat.bpm}</span>
           </div>
           <div class="bubble-title">${beat.title}</div>
           <div class="bubble-sub">${beat.mood.split("/")[0].trim()}</div>
         `;
         card.addEventListener("mouseenter", () => showSpecs(beat));
-        card.addEventListener("click", () => { showSpecs(beat); selectBeat(idx, true); });
+        card.addEventListener("click", () => {
+          showSpecs(beat);
+          selectBeat(idx, true);
+        });
         el.appendChild(card);
         bubbleEls[idx] = card;
       });
     });
 
-    // Wheel-to-horizontal scroll on Vita stage
+    // Scorrimento orizzontale con rotella
     const stage = document.getElementById("vitaStage");
     stage.addEventListener("wheel", (e) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
@@ -553,7 +806,7 @@
       }
     }, { passive: false });
 
-    // Fade from Name -> Vita
+    // Transizione Nome -> PS Vita
     let autoFadeTimer = null;
     function transitionToVita() {
       clearTimeout(autoFadeTimer);
@@ -562,17 +815,24 @@
         splash.classList.add("hidden");
         vita.classList.remove("hidden");
         vita.classList.add("fade-out");
-        requestAnimationFrame(() => vita.classList.remove("fade-out"));
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => vita.classList.remove("fade-out"));
+        });
       }, 650);
     }
+
     function startAutoFade() {
       clearTimeout(autoFadeTimer);
       vita.classList.add("hidden");
       splash.classList.remove("hidden", "fade-out");
       autoFadeTimer = setTimeout(transitionToVita, 2200);
     }
+
     document.getElementById("enterBtn").addEventListener("click", transitionToVita);
-    document.getElementById("replayBtn").addEventListener("click", () => { pausePlayback(); startAutoFade(); });
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      pausePlayback();
+      startAutoFade();
+    });
     startAutoFade();
 
     // Audio + Synth preview
@@ -580,26 +840,40 @@
     const SYNTH_DURATION = 30;
     const fmt = (s) => (!Number.isFinite(s) || s < 0) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-    function stopSynth() { isSynthPlaying = false; clearInterval(synthTimer); synthTimer = null; }
+    function stopSynth() {
+      isSynthPlaying = false;
+      clearInterval(synthTimer);
+      synthTimer = null;
+    }
+
     function pulse(bpm) {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.type = "triangle";
       osc.frequency.value = 90 + (bpm % 45);
-      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.24);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+      gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.24);
     }
+
     function startPlayback() {
       if (currentIndex < 0) return;
       const beat = BEATS[currentIndex];
       if (beat.audio) {
-        stopSynth(); audio.play().catch(() => {}); togglePlayBtn.textContent = "Pause";
+        stopSynth();
+        audio.play().catch(() => {});
+        togglePlayBtn.textContent = "Pause";
       } else {
-        audio.pause(); isSynthPlaying = true; togglePlayBtn.textContent = "Pause";
+        audio.pause();
+        isSynthPlaying = true;
+        togglePlayBtn.textContent = "Pause";
         document.getElementById("timeTotal").textContent = fmt(SYNTH_DURATION);
-        clearInterval(synthTimer); pulse(beat.bpm);
+        clearInterval(synthTimer);
+        pulse(beat.bpm);
         synthTimer = setInterval(() => {
           synthElapsed = (synthElapsed + 0.25) % SYNTH_DURATION;
           scrubber.value = (synthElapsed / SYNTH_DURATION) * 100;
@@ -608,82 +882,76 @@
         }, 250);
       }
     }
-    function pausePlayback() { audio.pause(); stopSynth(); togglePlayBtn.textContent = "Play"; }
+
+    function pausePlayback() {
+      audio.pause();
+      stopSynth();
+      togglePlayBtn.textContent = "Play";
+    }
+
     function selectBeat(idx, autoplay = false) {
       currentIndex = idx;
       const beat = BEATS[idx];
       bubbleEls.forEach((el, i) => el.classList.toggle("is-active", i === idx));
       document.getElementById("npTitle").textContent = beat.title;
       document.getElementById("npMeta").textContent = `${beat.bpm} BPM · ${beat.mood} · ${beat.genre}`;
-      synthElapsed = 0; scrubber.value = 0;
-      if (beat.audio) { audio.src = beat.audio; audio.load(); }
-      else { audio.removeAttribute("src"); document.getElementById("timeCurrent").textContent = "0:00"; document.getElementById("timeTotal").textContent = fmt(SYNTH_DURATION); }
+      synthElapsed = 0;
+      scrubber.value = 0;
+      if (beat.audio) {
+        audio.src = beat.audio;
+        audio.load();
+      } else {
+        audio.removeAttribute("src");
+        document.getElementById("timeCurrent").textContent = "0:00";
+        document.getElementById("timeTotal").textContent = fmt(SYNTH_DURATION);
+      }
       if (autoplay) startPlayback();
     }
+
     togglePlayBtn.addEventListener("click", () => {
       if (currentIndex < 0) selectBeat(0, true);
       else if (!audio.paused || isSynthPlaying) pausePlayback();
       else startPlayback();
     });
-    audio.addEventListener("loadedmetadata", () => { document.getElementById("timeTotal").textContent = fmt(audio.duration); });
+
+    audio.addEventListener("loadedmetadata", () => {
+      document.getElementById("timeTotal").textContent = fmt(audio.duration);
+    });
+
     audio.addEventListener("timeupdate", () => {
       if (!audio.duration) return;
       scrubber.value = (audio.currentTime / audio.duration) * 100;
       document.getElementById("timeCurrent").textContent = fmt(audio.currentTime);
     });
+
     scrubber.addEventListener("input", () => {
       const pct = Number(scrubber.value) / 100;
       if (audio.duration) audio.currentTime = pct * audio.duration;
-      else { synthElapsed = pct * SYNTH_DURATION; document.getElementById("timeCurrent").textContent = fmt(synthElapsed); }
+      else {
+        synthElapsed = pct * SYNTH_DURATION;
+        document.getElementById("timeCurrent").textContent = fmt(synthElapsed);
+      }
     });
 
-    // Lease Modal
+    // Modal Lease
     const modal = document.getElementById("leaseModal");
     const leaseStatus = document.getElementById("leaseStatus");
+    const closeModal = () => modal.classList.add("hidden");
+
     document.getElementById("leaseBtn").addEventListener("click", () => {
       document.getElementById("leaseBeatInput").value = (currentIndex >= 0 ? BEATS[currentIndex] : BEATS[0]).title;
-      leaseStatus.textContent = ""; modal.classList.remove("hidden");
+      leaseStatus.textContent = "";
+      modal.classList.remove("hidden");
     });
-    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.add("hidden"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("closeModalX").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
     document.getElementById("leaseForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      leaseStatus.textContent = `Logged "${document.getElementById("leaseBeatInput").value}" (${document.getElementById("leaseTier").value}).`;
+      leaseStatus.textContent = `Richiesta registrata per "${document.getElementById("leaseBeatInput").value}" (${document.getElementById("leaseTier").value}).`;
     });
-
-    // Desktop + Mobile Virtual Cursor
-    const ring = document.querySelector(".cursor-ring");
-    const dot = document.querySelector(".cursor-dot");
-    const mobilePuck = document.getElementById("mobilePuck");
-    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2, ringX = mouseX, ringY = mouseY;
-
-    function updateCursor(x, y, targetEl) {
-      mouseX = x; mouseY = y;
-      dot.style.left = `${x}px`; dot.style.top = `${y}px`;
-      const hit = targetEl || document.elementFromPoint(x, y);
-      document.body.classList.toggle("is-hovering", Boolean(hit && hit.closest('[data-cursor="grow"]')));
-
-      bubbleEls.forEach((card, i) => {
-        const orb = card.querySelector(".bubble-orb");
-        const r = orb.getBoundingClientRect();
-        const inside = x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10;
-        card.classList.toggle("is-hovered", inside);
-        if (inside) showSpecs(BEATS[i]);
-      });
-    }
-
-    window.addEventListener("mousemove", (e) => updateCursor(e.clientX, e.clientY, e.target));
-    mobilePuck.addEventListener("touchmove", (e) => {
-      e.preventDefault();
-      const t = e.touches[0];
-      updateCursor(t.clientX, t.clientY, null);
-    }, { passive: false });
-
-    (function loop() {
-      ringX += (mouseX - ringX) * 0.16; ringY += (mouseY - ringY) * 0.16;
-      ring.style.left = `${ringX}px`; ring.style.top = `${ringY}px`;
-      requestAnimationFrame(loop);
-    })();
   </script>
 </body>
 </html>
